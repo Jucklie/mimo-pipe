@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MiMo Pipe - AI Data Pipeline Builder</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box}
+        :root{--bg:#0c0a09;--surface:#1c1917;--border:rgba(251,146,60,0.12);--primary:#fb923c;--primary-dim:rgba(251,146,60,0.1);--blue:#38bdf8;--green:#4ade80;--text:#fafaf9;--muted:#a8a29e}
+        body{font-family:-apple-system,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+        .container{max-width:1000px;margin:0 auto;padding:0 24px}
+        header{padding:20px 0;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+        .logo{font-weight:800;font-size:1.1rem;color:var(--primary);display:flex;align-items:center;gap:8px}
+        .nav a{color:var(--muted);text-decoration:none;font-size:0.85rem;margin-left:20px}
+        .hero{text-align:center;padding:70px 0 40px}
+        .badge{display:inline-block;background:var(--primary-dim);border:1px solid rgba(251,146,60,0.3);color:var(--primary);padding:4px 14px;border-radius:16px;font-size:0.75rem;margin-bottom:16px}
+        .hero h1{font-size:2.8rem;font-weight:900;margin-bottom:14px;background:linear-gradient(135deg,var(--text),var(--primary));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+        .hero p{color:var(--muted);font-size:1rem;max-width:540px;margin:0 auto 28px;line-height:1.6}
+        .pipeline-demo{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:32px;margin:40px 0}
+        .pipeline-demo h2{font-size:1.1rem;margin-bottom:20px;text-align:center}
+        .pipeline-flow{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+        .pipe-node{background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:8px;padding:12px 18px;text-align:center;min-width:120px}
+        .pipe-node-title{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
+        .pipe-node-name{font-size:0.85rem;font-weight:700}
+        .pipe-node.source .pipe-node-name{color:var(--blue)}
+        .pipe-node.transform .pipe-node-name{color:var(--primary)}
+        .pipe-node.sink .pipe-node-name{color:var(--green)}
+        .pipe-arrow{color:var(--muted);font-size:1.2rem}
+        .pipe-desc{text-align:center;margin-top:16px;font-size:0.8rem;color:var(--muted);font-style:italic}
+        .code-example{background:#1a1a2e;border-radius:8px;padding:20px;margin:24px 0;font-family:monospace;font-size:0.8rem;line-height:1.8;overflow-x:auto}
+        .code-example .kw{color:#c084fc}.code-example .fn{color:#fb923c}.code-example .str{color:#86efac}.code-example .cm{color:#64748b}
+        .features{padding:50px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+        .feat{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:22px}
+        .feat:hover{border-color:var(--primary)}
+        .feat h3{font-size:0.9rem;margin-bottom:6px}
+        .feat p{font-size:0.8rem;color:var(--muted);line-height:1.5}
+        footer{padding:20px 0;border-top:1px solid var(--border);text-align:center;font-size:0.75rem;color:var(--muted)}
+        footer a{color:var(--primary);text-decoration:none}
+        @media(max-width:768px){.features{grid-template-columns:1fr}.pipeline-flow{flex-direction:column}.pipe-arrow{transform:rotate(90deg)}.hero h1{font-size:2rem}}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo"><span>&#x1f504;</span> MiMo Pipe</div>
+            <nav class="nav"><a href="#features">Features</a><a href="https://github.com/Jucklie/mimo-pipe">GitHub</a></nav>
+        </header>
+        <section class="hero">
+            <div class="badge">MiMo-Reasoning-V2.5</div>
+            <h1>Data Pipelines<br>That Build Themselves</h1>
+            <p>Describe your data flow in plain English. MiMo generates production-ready ETL pipelines with error handling, retries, and monitoring built in.</p>
+        </section>
+        <section class="pipeline-demo">
+            <h2>Example Pipeline</h2>
+            <div class="pipeline-flow">
+                <div class="pipe-node source"><div class="pipe-node-title">Source</div><div class="pipe-node-name">PostgreSQL</div></div>
+                <div class="pipe-arrow">&rarr;</div>
+                <div class="pipe-node transform"><div class="pipe-node-title">Transform</div><div class="pipe-node-name">MiMo Clean</div></div>
+                <div class="pipe-arrow">&rarr;</div>
+                <div class="pipe-node transform"><div class="pipe-node-title">Enrich</div><div class="pipe-node-name">MiMo Classify</div></div>
+                <div class="pipe-arrow">&rarr;</div>
+                <div class="pipe-node sink"><div class="pipe-node-title">Sink</div><div class="pipe-node-name">BigQuery</div></div>
+            </div>
+            <div class="pipe-desc">"Extract user events from Postgres, clean and deduplicate, classify intent with MiMo, load to BigQuery"</div>
+            <div class="code-example">
+<span class="cm"># Generated by MiMo Pipe from natural language description</span>
+<span class="kw">from</span> mimo_pipe <span class="kw">import</span> Pipeline, Source, Transform, Sink
+
+pipe = Pipeline(<span class="str">"user-events"</span>)
+
+pipe.source(Source.postgres(table=<span class="str">"events"</span>, incremental=<span class="str">"created_at"</span>))
+pipe.transform(Transform.deduplicate(key=<span class="str">"event_id"</span>))
+pipe.transform(Transform.mimo_classify(model=<span class="str">"MiMo-Reasoning-V2.5"</span>, field=<span class="str">"intent"</span>))
+pipe.sink(Sink.bigquery(dataset=<span class="str">"analytics"</span>, table=<span class="str">"classified_events"</span>))
+
+pipe.schedule(<span class="str">"every 15m"</span>)
+pipe.run()
+            </div>
+        </section>
+        <section class="features" id="features">
+            <div class="feat"><h3>&#x1f4ac; Natural Language</h3><p>Describe pipelines in plain English. MiMo generates the code, schema, and configuration automatically.</p></div>
+            <div class="feat"><h3>&#x1f9f9; AI Data Cleaning</h3><p>MiMo detects and fixes data quality issues: duplicates, missing values, format inconsistencies.</p></div>
+            <div class="feat"><h3>&#x1f3f7; AI Classification</h3><p>Enrich data with MiMo-powered classification, sentiment analysis, and entity extraction inline.</p></div>
+            <div class="feat"><h3>&#x1f504; Incremental</h3><p>Smart incremental processing. Only processes new/changed data. Handles late-arriving data gracefully.</p></div>
+            <div class="feat"><h3>&#x1f6e1; Error Handling</h3><p>Auto-generated retry logic, dead letter queues, and alerting. Pipelines self-heal from transient failures.</p></div>
+            <div class="feat"><h3>&#x1f4ca; Observability</h3><p>Built-in metrics, logging, and lineage tracking. Know exactly where every row came from.</p></div>
+        </section>
+        <footer>Built by <a href="https://github.com/Jucklie">Jucklie</a> &middot; Powered by <a href="https://platform.xiaomimimo.com">Xiaomi MiMo</a></footer>
+    </div>
+</body>
+</html>
